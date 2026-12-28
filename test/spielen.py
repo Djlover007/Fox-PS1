@@ -17,13 +17,13 @@ ok = True
 def pruef(n, b):
     global ok; ok &= bool(b); print(('OK   ' if b else 'FEHLER ') + n)
 try:
-    print(adb('install', '-r', 'android/app/build/outputs/apk/debug/app-debug.apk')); adb('logcat', '-c')
+    print(adb('install', '-r', 'android/app/build/outputs/apk/debug/app-debug.apk')); adb('shell', 'settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed'); adb('logcat', '-c')
     adb('shell', 'am', 'start', '-n', PK + '/.MainActivity'); time.sleep(8); bild('1-start')
     pruef('Demo antippen', tipp('Fox Demo')); time.sleep(12); bild('2-spiel')
     pruef('Spielprozess laeuft', adb('shell', 'pidof', PK + ':spiel').strip())
     w, h = map(int, re.search(r'(\d+)x(\d+)', adb('shell', 'wm', 'size')).groups()); W, H = max(w, h), min(w, h); d = int(re.search(r'(\d+)', adb('shell', 'wm', 'density')).group(1)) / 160
     u = min(H / 360, 1.6 * d); x = (18 + 68 + 14 + 45) * u; y = H - (18 + 68) * u
-    adb('shell', 'input', 'swipe', str(int(x)), str(int(y)), str(int(x)+2), str(int(y)), '1500'); bild('3-gelaufen')
+    adb('shell', 'input', 'swipe', str(int(x)), str(int(y)), str(int(x)+2), str(int(y)), '1500'); time.sleep(1); bild('3-gelaufen')
     adb('shell', 'input', 'keyevent', 'BACK'); time.sleep(2); bild('4-menue')
     pruef('Speichern-Menue', tipp('Spielstand speichern')); pruef('Platz 1', tipp('Platz 1')); time.sleep(2)
     adb('shell', 'input', 'keyevent', 'BACK'); time.sleep(1)
