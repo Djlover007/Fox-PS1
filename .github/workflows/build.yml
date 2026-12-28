@@ -1,0 +1,36 @@
+name: APK bauen
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["README.md", "test/**", ".github/workflows/test.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Kern und App bauen
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: bash bau.sh
+      - name: Änderungen sammeln
+        run: |
+          prev=$(git describe --tags --abbrev=0 --match 'build-*' HEAD 2>/dev/null || true)
+          if [ -n "$prev" ]; then range="$prev..HEAD"; else range="-5"; fi
+          git log $range --no-merges --format='%s' | sed 's/^/- /' > notes.md || true
+          [ -s notes.md ] || echo "- Kleine Verbesserungen und Fehlerbehebungen" > notes.md
+          cp android/app/build/outputs/apk/debug/app-debug.apk FoxPS1.apk
+      - name: APK veröffentlichen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Fox PS1 ${{ github.run_number }}
+          body_path: notes.md
+          files: FoxPS1.apk

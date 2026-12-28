@@ -1,0 +1,6 @@
+{
+  "appId": "de.foxps1.app",
+  "appName": "Fox PS1",
+  "webDir": "www",
+  "android": { "backgroundColor": "#0c0c0f" }
+}
