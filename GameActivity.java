@@ -213,6 +213,7 @@ public class GameActivity extends Activity {
         laufen(false); saveCard();
         LinearLayout b = panel(title);
         button(b, "Weiterspielen", true, this::closeMenu);
+        button(b, "Speichern und beenden", false, this::finish);
         button(b, "Spielstand speichern", false, () -> slots(true));
         button(b, "Spielstand laden", false, () -> slots(false));
         button(b, "Tempo: " + speed + "×", false, () -> { speed = speed == 1 ? 2 : speed == 2 ? 4 : 1; Emu.speed(speed); reopen(); });
@@ -224,7 +225,7 @@ public class GameActivity extends Activity {
         int n = 0, cur = 0; try { n = Emu.disks(); cur = Emu.disk(); } catch (Exception e) { /* ohne Wechsel */ }
         if (n > 1) { final int nx = (cur + 1) % n; button(b, "Disc wechseln (jetzt " + (cur + 1) + " von " + n + ")", false, () -> { try { Emu.disk(nx); say("Disc " + (nx + 1) + " eingelegt"); } catch (Exception e) { say("Wechsel ging nicht"); } closeMenu(); }); }
         button(b, "Spiel neu starten", false, () -> ask("Spiel neu starten?", "Nicht gespeicherter Fortschritt geht verloren.", "Neu starten", () -> { try { Emu.reset(); } catch (Exception e) { say("Neustart ging nicht"); } closeMenu(); }));
-        button(b, "Speichern und beenden", false, this::finish);
+        zweispaltig(b);
     }
     private void reopen() { dropMenu(); openMenu(); }
     private void dropMenu() { if (menu != null) { root.removeView(menu); menu = null; } }
@@ -254,6 +255,24 @@ public class GameActivity extends Activity {
             });
         }
         button(b, "Zurück", false, this::reopen);
+        zweispaltig(b);
+    }
+    private boolean quer() { return getResources().getConfiguration().orientation != Configuration.ORIENTATION_PORTRAIT; }
+    /** Im Querformat stehen die Knoepfe nebeneinander, damit nichts unter dem Rand verschwindet. */
+    private void zweispaltig(LinearLayout b) {
+        if (!quer()) return;
+        List<View> v = new ArrayList<>(); for (int i = 1; i < b.getChildCount(); i++) v.add(b.getChildAt(i));
+        b.removeViews(1, v.size());
+        for (int i = 0; i < v.size(); i += 2) {
+            LinearLayout r = new LinearLayout(this); LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, -2); rp.topMargin = dp(8);
+            for (int k = i; k < i + 2; k++) {
+                View x = k < v.size() ? v.get(k) : new View(this);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, k < v.size() ? -2 : 1, 1); if (k > i) lp.leftMargin = dp(8);
+                r.addView(x, lp);
+            }
+            b.addView(r, rp);
+        }
+        if (v.size() > 0) v.get(0).requestFocus();
     }
     private void ask(String t, String s, String yes, Runnable r) { LinearLayout b = panel(t); b.addView(text(s, 15, false)); button(b, yes, true, r); button(b, "Abbrechen", false, this::reopen); }
 
@@ -263,7 +282,7 @@ public class GameActivity extends Activity {
         ScrollView sc = new ScrollView(this); sc.setBackground(bg(0xFF18181D, 22)); sc.setVerticalScrollBarEnabled(false);
         LinearLayout b = new LinearLayout(this); b.setOrientation(LinearLayout.VERTICAL); b.setPadding(dp(18), dp(16), dp(18), dp(18));
         TextView t = text(head, 20, true); t.setMaxLines(2); b.addView(t); sc.addView(b);
-        int w = Math.min(getResources().getDisplayMetrics().widthPixels - dp(40), dp(400));
+        int w = Math.min(getResources().getDisplayMetrics().widthPixels - dp(40), dp(quer() ? 600 : 400));
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(w, -2, Gravity.CENTER); lp.topMargin = lp.bottomMargin = dp(12);
         dim.addView(sc, lp); root.addView(dim, match()); menu = dim;
         return b;
