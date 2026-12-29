@@ -30,6 +30,10 @@ try:
     pruef('Laden-Menue', tipp('Spielstand laden')); time.sleep(1); bild('5-laden'); pruef('Platz 1 laden', tipp('Platz 1')); time.sleep(2); bild('6-geladen')
     adb('shell', 'input', 'keyevent', 'BACK'); time.sleep(1); pruef('Beenden', tipp('Speichern und beenden')); time.sleep(4); bild('7-sammlung')
     pruef('Weiterspielen', tipp('Weiterspielen')); time.sleep(8); bild('8-weiter')
+    adb('shell', 'input', 'keyevent', 'BACK'); time.sleep(1); pruef('Beenden 2', tipp('Speichern und beenden')); time.sleep(4)
+    pruef('Fox Dschungel antippen', tipp('Fox Dschungel')); time.sleep(12); bild('9-titel')
+    kx, ky = int(W - 100 * u), int(H - 40 * u); adb('shell', 'input', 'swipe', str(kx), str(ky), str(kx+2), str(ky), '200'); time.sleep(1)
+    adb('shell', 'input', 'swipe', str(int(x)), str(int(y)), str(int(x)+2), str(int(y)), '1800'); bild('a-dschungel')
     log = adb('logcat', '-d'); open('ergebnis/log.txt', 'w').write(log[-400000:]); pruef('kein Absturz', 'FATAL' not in log and 'Fatal signal' not in log)
 finally:
     print('ERGEBNIS', 'gut' if ok else 'mit Fehlern'); open('ergebnis/ergebnis.txt', 'w').write('gut' if ok else 'fehler')

@@ -6,6 +6,7 @@ PS1-Emulator für Android im Fox-Stil. Design by Mr.Fox
 - Tasten auf dem Bildschirm oder Bluetooth-/USB-Controller
 - Automatisch weiterspielen, vier Speicherplätze, Speicherkarte je Spiel
 - Läuft ohne BIOS-Datei (eingebauter Ersatz), eigenes BIOS ist möglich
+- Mit dabei: „Fox Dschungel“, ein eigenes PS1-Spiel mit Lianen, Gegnern und Nashorn-Flucht (`dschungel/`)
 - Mit dabei: „Fox Demo“, ein kleines selbst geschriebenes PS1-Spiel (`demo/`)
 
 Es sind keine Spiele und kein BIOS von Sony enthalten. Fox PS1 ist kein Produkt von Sony.

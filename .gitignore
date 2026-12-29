@@ -5,3 +5,5 @@ icons/
 icon-preview.png
 native/
 *.apk
+dschungel/grafik.bin
+dschungel/daten.h

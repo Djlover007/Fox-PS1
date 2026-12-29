@@ -212,7 +212,7 @@ async function refresh(){
 function by(id){return games.filter(function(g){return g.id===id;})[0];}
 function pic(g){return '<div class="pic">'+(g.pic?'<img alt="" src="'+esc(Capacitor.convertFileSrc(g.pic)+'?t='+(g.picT||0))+'">':'<span>'+esc(g.title.charAt(0).toUpperCase())+'</span>')+'</div>';}
 function dur(s){if(!s)return '';if(s<60)return 'unter 1 Min. gespielt';var m=Math.floor(s/60),h=Math.floor(m/60);return (h?h+' Std. ':'')+(m%60)+' Min. gespielt';}
-function sub(g){return dur(g.secs)||(g.demo?'Zum Ausprobieren':mb(g.size));}
+function sub(g){return dur(g.secs)||(g.demo?(g.id==='fox-dschungel'?'Lianen, Affen, Nashorn':'Zum Ausprobieren'):mb(g.size));}
 function vGames(){
   var h='',l=games.filter(function(g){return g.last&&g.resume;})[0];
   if(first)return '<div class="empty"><i class="spin"></i></div>';
@@ -269,10 +269,11 @@ function vSet(){
 function vHelp(){
   return '<h2>So geht es</h2>'+
   '<div class="box"><b>Spiel hinzufügen</b><ol class="steps"><li>Oben auf das Plus tippen.</li><li>Die Dateien deines Spiels auswählen. CUE und BIN gehören zusammen, also beide markieren.</li><li>Bei mehreren Discs alle Dateien auf einmal wählen, dann wird daraus ein Spiel.</li></ol><p class="hint">Formate: CUE+BIN, CHD, PBP, ISO, IMG, PS1-EXE und ZIP. 7z und RAR vorher entpacken.</p></div>'+
+  '<div class="box"><b>Fox Dschungel</b><p class="hint">Steuerkreuz: laufen. ✕: springen, an der Liane loslassen. □: Frucht werfen. START: Pause. An Lianen hält sich der Fuchs von selbst fest. Lass los, wenn er nach rechts schwingt. Auf Gegner kannst du auch springen.</p></div>'+
   '<div class="box"><b>Spielstände</b><p class="hint">Beim Beenden merkt sich Fox PS1 die genaue Stelle. Dazu gibt es vier eigene Plätze im Spielmenü. Speichern im Spiel selbst landet auf der Speicherkarte dieses Spiels.</p><p class="hint"><b>Achtung:</b> Beim Deinstallieren der App werden Spiele und Spielstände gelöscht.</p></div>'+
   '<div class="box"><b>Spielmenü</b><p class="hint">Über den runden Knopf oben in der Mitte oder mit „Zurück“. Dort kannst du speichern, laden, vorspulen und die Disc wechseln.</p></div>'+
   '<div class="box"><b>Controller</b><p class="hint">Bluetooth- und USB-Controller gehen ohne Einrichtung. Die Tasten auf dem Bildschirm verschwinden dann, ein Tipp holt sie zurück.</p></div>'+
-  '<div class="box"><b>Woher kommen Spiele?</b><p class="hint">Aus deinen eigenen Discs, zum Beispiel am PC mit ImgBurn ausgelesen, oder als freie Homebrew-Spiele. Fox PS1 bringt nur die eigene Fox Demo mit.</p>'+(games.some(function(g){return g.demo;})?'':'<button class="btn sm" data-act="demo">Fox Demo zurückholen</button>')+'</div>';
+  '<div class="box"><b>Woher kommen Spiele?</b><p class="hint">Aus deinen eigenen Discs, zum Beispiel am PC mit ImgBurn ausgelesen, oder als freie Homebrew-Spiele. Fox PS1 bringt nur zwei eigene Spiele mit: Fox Dschungel und Fox Demo.</p>'+(games.filter(function(g){return g.demo;}).length>1?'':'<button class="btn sm" data-act="demo">Fox-Spiele zurückholen</button>')+'</div>';
 }
 function render(){
   $('#main').innerHTML='<div class="view">'+(tab==='games'?vGames():tab==='set'?vSet():vHelp())+'</div>';
@@ -342,7 +343,7 @@ document.addEventListener('click',async function(e){
     case 'opt':{var y=$('#main').scrollTop;set[b.dataset.k]=JSON.parse(b.dataset.v);saveSet();applyTheme();render();$('#main').scrollTop=y;break;}
     case 'bios':try{var r=await P.addBios({});if(!r.none)toast('BIOS übernommen');await refresh();}catch(x){toast(errText(x),6000);}break;
     case 'biosDel':try{await P.removeBios();toast('Eingebauter Ersatz ist wieder aktiv');await refresh();}catch(x){toast(errText(x));}break;
-    case 'demo':await P.restoreDemo();await refresh();toast('Fox Demo ist wieder da');break;
+    case 'demo':await P.restoreDemo();await refresh();toast('Die Fox-Spiele sind wieder da');break;
     case 'upd':checkUpdate(true);break;
     case 'updgo':doUpdate();break;
   }

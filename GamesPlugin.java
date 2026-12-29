@@ -66,14 +66,22 @@ public class GamesPlugin extends Plugin {
             } catch (Exception e) { c.reject(String.valueOf(e.getMessage())); }
         });
     }
+    /** Mitgelieferte eigene Spiele: Ordner, Datei, Titel */
+    private static final String[][] EIGENE = {{"fox-demo", "FoxDemo.exe", "Fox Demo"}, {"fox-dschungel", "FoxDschungel.exe", "Fox Dschungel"}};
+    private File weg(String id) { return new File(getContext().getFilesDir(), id.equals("fox-demo") ? "demo-weg" : id + "-weg"); }
     private void demo() throws Exception {
-        File d = new File(root(), "fox-demo"), mark = new File(getContext().getFilesDir(), "demo-weg"), exe = new File(d, "FoxDemo.exe"); if (mark.exists()) return;
-        try (InputStream in = getContext().getAssets().open("public/FoxDemo.exe")) {
-            byte[] b = new byte[1 << 20]; int n = 0, k; while (n < b.length && (k = in.read(b, n, b.length - n)) > 0) n += k;
+        for (int i = 0; i < EIGENE.length; i++) {
+            String[] g = EIGENE[i]; File d = new File(root(), g[0]), exe = new File(d, g[1]); if (weg(g[0]).exists()) continue;
+            byte[] b = new byte[1 << 20]; int n = 0, k;
+            try (InputStream in = getContext().getAssets().open("public/" + g[1])) { while (n < b.length && (k = in.read(b, n, b.length - n)) > 0) n += k; }
             byte[] data = java.util.Arrays.copyOf(b, n), old = Store.read(exe); d.mkdirs();
-            if (old == null || !java.util.Arrays.equals(old, data)) { Store.write(exe, data); new File(d, "save/auto.state").delete(); }
+            if (old == null || !java.util.Arrays.equals(old, data)) {
+                Store.write(exe, data); // Spielstaende enthalten den alten Programmcode und passen nicht zur neuen Fassung
+                File[] l = new File(d, "save").listFiles(); if (l != null) for (File x : l) if (x.getName().endsWith(".state")) x.delete();
+            }
+            File m = new File(d, "game.json");
+            if (!m.isFile()) Store.write(m, new JSONObject().put("title", g[2]).put("main", g[1]).put("demo", true).put("added", i + 1).toString().getBytes("UTF-8"));
         }
-        if (!new File(d, "game.json").isFile()) Store.write(new File(d, "game.json"), new JSONObject().put("title", "Fox Demo").put("main", "FoxDemo.exe").put("demo", true).put("added", 1).toString().getBytes("UTF-8"));
     }
 
     // ------------------------------------------------------------ Hinzufuegen
@@ -158,8 +166,8 @@ public class GamesPlugin extends Plugin {
 
     // ------------------------------------------------------------ Verwalten und Starten
     @PluginMethod public void rename(PluginCall c) { try { File m = new File(dir(c), "game.json"); String t = String.valueOf(c.getString("title", "")).trim(); if (t.isEmpty()) throw new IOException("Name fehlt"); Store.write(m, json(m).put("title", t).toString().getBytes("UTF-8")); c.resolve(); } catch (Exception e) { c.reject(String.valueOf(e.getMessage())); } }
-    @PluginMethod public void remove(PluginCall c) { try { File d = dir(c); if (d.getName().equals("fox-demo")) new File(getContext().getFilesDir(), "demo-weg").createNewFile(); wipe(d); c.resolve(); } catch (Exception e) { c.reject(String.valueOf(e.getMessage())); } }
-    @PluginMethod public void restoreDemo(PluginCall c) { new File(getContext().getFilesDir(), "demo-weg").delete(); c.resolve(); }
+    @PluginMethod public void remove(PluginCall c) { try { File d = dir(c); for (String[] g : EIGENE) if (g[0].equals(d.getName())) weg(g[0]).createNewFile(); wipe(d); c.resolve(); } catch (Exception e) { c.reject(String.valueOf(e.getMessage())); } }
+    @PluginMethod public void restoreDemo(PluginCall c) { for (String[] g : EIGENE) weg(g[0]).delete(); c.resolve(); }
     @PluginMethod public void play(PluginCall c) {
         try {
             File d = dir(c); JSONObject g = json(new File(d, "game.json")); File f = new File(d, g.optString("main")); if (!f.isFile()) throw new IOException("Spieldatei fehlt");

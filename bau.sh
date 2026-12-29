@@ -15,7 +15,7 @@ hole https://github.com/libretro/pcsx_rearmed pcsx_rearmed "$PCSX"
 NDK="${ANDROID_NDK_HOME:-${ANDROID_NDK_LATEST_HOME:-}}"
 "$NDK/ndk-build" -C native/pcsx_rearmed/jni NDK_PROJECT_PATH=.. APP_BUILD_SCRIPT=Android.mk NDK_APPLICATION_MK=Application.mk \
   APP_ABI="$ABIS" APP_PLATFORM=android-24 NDK_LIBS_OUT=../libs NDK_OUT=../obj -j"$(nproc)"
-mkdir -p www && cp index.html demo/FoxDemo.exe www/
+mkdir -p www && cp index.html demo/FoxDemo.exe dschungel/FoxDschungel.exe www/
 sed -i "s#__REPO__#${GITHUB_REPOSITORY:-__REPO__}#" www/index.html
 npm install --no-audit --no-fund
 npx cap add android
