@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - name: Kern und App bauen
-        env: { BUILD_NUMBER: "1", ABIS: "x86_64 arm64-v8a armeabi-v7a" }
+        env: { BUILD_NUMBER: "9999", ABIS: "x86_64 arm64-v8a armeabi-v7a" }
         run: bash bau.sh
       - name: KVM freigeben
         run: |
