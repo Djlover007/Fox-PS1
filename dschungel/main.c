@@ -95,8 +95,8 @@ static void welt(int cam){int i,k;
     if(G.win>20&&G.on>=0)f=(t>>3)&1?8:0; spr(&FUCHS[f],x-(G.dir<0?20:16),y,G.dir<0,HELL);}
   for(i=0;i<14;i++){int x=i*46-((cam*5>>2)%46)-46;spr(&BLATT[(i+(cam*5>>2)/46)&1],x,-20-(((i+(cam*5>>2)/46)*13)&7),0,RGB(58,84,66));}}
 static void anzeige(void){char b[8];int i;
-  glas(4,4,152,18,0);for(i=0;i<3;i++)spr(HERZ,8+i*14,6,0,i<G.hp?HELL:0x303030);spr(MUENZE,54,6,0,HELL);text(zahl(b,G.coins,2),70,9,2,RGB(255,255,255));spr(MANGO,98,6,0,HELL);text(zahl(b,G.ammo,1),113,9,2,RGB(255,255,255));teil(FUCHS,124,6,0,HELL,12,0,20,15);
-  glas(140,4,16,18,0);text(zahl(b,G.lives,1),143,9,2,RGB(255,160,60));
+  glas(4,4,138,18,0);for(i=0;i<3;i++)spr(HERZ,6+i*13,6,0,i<G.hp?HELL:0x303030);spr(MUENZE,47,6,0,HELL);text(zahl(b,G.coins,2),62,9,2,RGB(255,255,255));spr(MANGO,86,6,0,HELL);text(zahl(b,G.ammo,1),100,9,2,RGB(255,255,255));teil(FUCHS,110,6,0,HELL,12,0,20,15);
+  text(zahl(b,G.lives,1),130,9,2,RGB(255,160,60));
   for(i=0;i<3;i++)spr(KOPF,258+i*19,4,0,i<G.foxi?HELL:0x282828);}
 static int buf;
 static void anfang(void){int oy=buf?0:240;seite=-1;g0(0xE3000000|(oy<<10));g0(0xE4000000|319|((oy+239)<<10));g0(0xE5000000|(oy<<11));tex(0);}
